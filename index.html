@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess the Colour - Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="title">🎨 Guess the Colour</h1>
+            <p class="subtitle">Can you guess the RGB color?</p>
+        </div>
+
+        <!-- Game Stats -->
+        <div class="stats-container">
+            <div class="stat">
+                <span class="stat-label">Score</span>
+                <span class="stat-value" id="score">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Attempts</span>
+                <span class="stat-value" id="attempts">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Streak</span>
+                <span class="stat-value" id="streak">0</span>
+            </div>
+        </div>
+
+        <!-- Color Display -->
+        <div class="color-display-section">
+            <div class="color-info">
+                <p class="color-label">Guess this color:</p>
+                <div class="color-box" id="colorBox"></div>
+            </div>
+            <div class="rgb-display" id="rgbDisplay">RGB(100, 150, 200)</div>
+        </div>
+
+        <!-- Options Section -->
+        <div class="options-section">
+            <p class="options-label">Select the correct RGB value:</p>
+            <div class="options-grid" id="optionsGrid">
+                <!-- Options will be generated here -->
+            </div>
+        </div>
+
+        <!-- Feedback Message -->
+        <div class="feedback-container">
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="button-group">
+            <button class="btn btn-primary" id="nextBtn" disabled>
+                <span>Next Round</span>
+                <span class="arrow">→</span>
+            </button>
+            <button class="btn btn-secondary" id="resetBtn">
+                <span>Reset Game</span>
+                <span class="icon">🔄</span>
+            </button>
+        </div>
+
+        <!-- Difficulty Section -->
+        <div class="difficulty-section">
+            <p class="difficulty-label">Difficulty:</p>
+            <div class="difficulty-buttons">
+                <button class="difficulty-btn active" data-difficulty="easy">Easy</button>
+                <button class="difficulty-btn" data-difficulty="medium">Medium</button>
+                <button class="difficulty-btn" data-difficulty="hard">Hard</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
