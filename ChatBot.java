@@ -1,46 +1,88 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
 import java.io.*;
 import java.util.*;
 
-public class ChatBot {
+public class ChatBotGUI extends JFrame {
 
     private static final String KNOWLEDGE_FILE = "BotKnowledge.txt";
     private static final String CHAT_HISTORY_FILE = "ChatMemory.txt";
+
     private static Map<String, String> botKnowledge = new HashMap<>();
 
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
+    private JTextArea chatArea;
+    private JTextField inputField;
+    private JButton sendButton, trainButton;
 
+    public ChatBotGUI() {
+        setTitle("💬 JavaBot");
+        setSize(500, 600);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        // Chat display area
+        chatArea = new JTextArea();
+        chatArea.setEditable(false);
+        chatArea.setLineWrap(true);
+        chatArea.setWrapStyleWord(true);
+        chatArea.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        JScrollPane scrollPane = new JScrollPane(chatArea);
+        add(scrollPane, BorderLayout.CENTER);
+
+        // Bottom panel for input and buttons
+        JPanel inputPanel = new JPanel(new BorderLayout(5, 5));
+        inputField = new JTextField();
+        sendButton = new JButton("Send");
+        trainButton = new JButton("Train Bot");
+
+        inputPanel.add(inputField, BorderLayout.CENTER);
+        inputPanel.add(sendButton, BorderLayout.EAST);
+        inputPanel.add(trainButton, BorderLayout.WEST);
+        add(inputPanel, BorderLayout.SOUTH);
+
+        // Load bot knowledge from file
         loadBotKnowledge();
-        System.out.println("🤖 Hello! I'm JavaBot. Type 'bye' to exit.");
-        System.out.println("Type 'train' to teach me something new!");
 
-        while (true) {
-            System.out.print("You: ");
-            String userInput = sc.nextLine().trim().toLowerCase();
+        // Welcome message
+        appendChat("🤖 JavaBot", "Hello! I'm JavaBot. Type 'bye' to exit or click Train to teach me something new.");
 
-            if (userInput.equals("bye")) {
-                System.out.println("🤖 JavaBot: Goodbye! Have a great day!");
-                saveChat("You: " + userInput);
-                saveChat("Bot: Goodbye! Have a great day!");
-                break;
-            }
+        // Send message on button click
+        sendButton.addActionListener(e -> processUserMessage());
+        trainButton.addActionListener(e -> trainBot());
+        inputField.addActionListener(e -> processUserMessage());
 
-            if (userInput.equals("train")) {
-                trainBot(sc);
-                continue;
-            }
-
-            String response = getBotResponse(userInput);
-            System.out.println("🤖 JavaBot: " + response);
-
-            saveChat("You: " + userInput);
-            saveChat("Bot: " + response);
-        }
-        sc.close();
+        setVisible(true);
     }
 
-    // Loads bot knowledge from file
-    private static void loadBotKnowledge() {
+    private void processUserMessage() {
+        String userInput = inputField.getText().trim().toLowerCase();
+        if (userInput.isEmpty()) return;
+
+        appendChat("🧑 You", userInput);
+        saveChat("You: " + userInput);
+
+        if (userInput.equals("bye")) {
+            appendChat("🤖 JavaBot", "Goodbye! Have a great day!");
+            saveChat("Bot: Goodbye! Have a great day!");
+            inputField.setEditable(false);
+            sendButton.setEnabled(false);
+            return;
+        }
+
+        String response = getBotResponse(userInput);
+        appendChat("🤖 JavaBot", response);
+        saveChat("Bot: " + response);
+
+        inputField.setText("");
+    }
+
+    private void appendChat(String sender, String message) {
+        chatArea.append(sender + ": " + message + "\n\n");
+        chatArea.setCaretPosition(chatArea.getDocument().getLength());
+    }
+
+    private void loadBotKnowledge() {
         try (BufferedReader br = new BufferedReader(new FileReader(KNOWLEDGE_FILE))) {
             String line;
             while ((line = br.readLine()) != null) {
@@ -50,49 +92,55 @@ public class ChatBot {
                 }
             }
         } catch (IOException e) {
-            System.out.println("⚠️ No existing knowledge base found. Starting fresh!");
+            appendChat("🤖 JavaBot", "⚠️ No existing knowledge base found. I’ll learn as we chat!");
         }
     }
 
-    // Save new training data to knowledge file
-    private static void saveBotKnowledge(String keyword, String response) {
+    private void saveBotKnowledge(String keyword, String response) {
         try (FileWriter fw = new FileWriter(KNOWLEDGE_FILE, true)) {
             fw.write(keyword + "=" + response + "\n");
         } catch (IOException e) {
-            System.out.println("❌ Error saving knowledge: " + e.getMessage());
+            appendChat("System", "❌ Error saving knowledge: " + e.getMessage());
         }
     }
 
-    // Get response based on keywords
-    private static String getBotResponse(String userInput) {
+    private String getBotResponse(String userInput) {
         for (String keyword : botKnowledge.keySet()) {
             if (userInput.contains(keyword)) {
                 return botKnowledge.get(keyword);
             }
         }
-        return "Hmm... I don't know how to respond to that. Try training me!";
+        return "Hmm... I don't know how to respond to that. Try clicking 'Train Bot'!";
     }
 
-    // Train the bot with new knowledge
-    private static void trainBot(Scanner sc) {
-        System.out.print("🧩 Enter a keyword I should recognize: ");
-        String keyword = sc.nextLine().trim().toLowerCase();
+    private void trainBot() {
+        String keyword = JOptionPane.showInputDialog(this, "Enter a keyword I should recognize:");
+        if (keyword == null || keyword.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Keyword cannot be empty!");
+            return;
+        }
 
-        System.out.print("🧠 Enter my response for that: ");
-        String response = sc.nextLine().trim();
+        String response = JOptionPane.showInputDialog(this, "Enter my response for '" + keyword + "':");
+        if (response == null || response.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Response cannot be empty!");
+            return;
+        }
 
-        botKnowledge.put(keyword, response);
-        saveBotKnowledge(keyword, response);
+        botKnowledge.put(keyword.toLowerCase(), response);
+        saveBotKnowledge(keyword.toLowerCase(), response);
 
-        System.out.println("✅ Thanks! I’ve learned something new.");
+        appendChat("🤖 JavaBot", "✅ Thanks! I’ve learned something new about '" + keyword + "'.");
     }
 
-    // Save chat history
-    private static void saveChat(String message) {
+    private void saveChat(String message) {
         try (FileWriter fw = new FileWriter(CHAT_HISTORY_FILE, true)) {
             fw.write(message + "\n");
         } catch (IOException e) {
-            System.out.println("❌ Error saving chat: " + e.getMessage());
+            appendChat("System", "❌ Error saving chat: " + e.getMessage());
         }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(ChatBotGUI::new);
     }
 }
